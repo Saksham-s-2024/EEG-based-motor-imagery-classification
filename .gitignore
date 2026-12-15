@@ -1,0 +1,11 @@
+# Raw EEG data (re-downloadable from PhysioNet) and preprocessed caches
+data/
+results/cache/
+# Local tool/state folders
+.mne/
+.matplotlib/
+Library/
+# Python and macOS clutter
+__pycache__/
+*.pyc
+.DS_Store

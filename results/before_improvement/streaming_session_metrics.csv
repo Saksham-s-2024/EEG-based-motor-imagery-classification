@@ -1,0 +1,6 @@
+windows,artifacts,cue_windows,cue_commands,cue_correct,rest_windows,rest_false_activations,hits_left,hits_right,wrong_target_hits,command_accuracy,cue_coverage,rest_false_activation_rate,subject,duration_s
+733,9,162,84,54,162,91,47,18,4,0.6429,0.5185,0.5617,26,369.0
+733,100,162,87,52,162,87,29,36,6,0.5977,0.537,0.537,27,369.0
+733,146,162,103,54,162,53,12,48,9,0.5243,0.6358,0.3272,28,369.0
+739,19,162,130,118,166,104,96,36,2,0.9077,0.8025,0.6265,29,372.0
+739,121,162,82,58,166,89,44,33,7,0.7073,0.5062,0.5361,30,372.0
