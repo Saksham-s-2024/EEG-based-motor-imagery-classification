@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EEG Motor Imagery - Live Demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --page: #1e1e1e; --tile: #2d2d2d; --tile2: #383838; --rule: #454545;
+    --accent: #a68763; --sand: #d7c9ae; --cream: #eae0d2;
+    --muted: #b3aa9c; --dim: #7c766e; --ink: #2d2d2d;
+    --good: #b9c49a; --bad: #dd9175; --amber: #d7c9ae;
+    --mono: "JetBrains Mono", "IBM Plex Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--page); color: var(--cream); font-family: var(--mono); }
+  body { padding: 12px; overflow: hidden; }
+
+  /* whole app = one screen: story row on top, three columns below */
+  .app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; max-width: 1600px; margin: 0 auto; }
+  .story { display: grid; grid-template-columns: 1.15fr 1fr 1fr 1fr; gap: 10px; }
+  .main { display: grid; grid-template-columns: 1.45fr 1.15fr 0.95fr; gap: 10px; min-height: 0; }
+  .col { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
+
+  .tile { background: var(--tile); padding: 13px 15px; position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .tile.accent { background: var(--accent); color: var(--ink); }
+  .tile.sand { background: var(--sand); color: var(--ink); }
+  .grow { flex: 1; }
+
+  .lab { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .lab .n { opacity: .5; margin-right: 7px; }
+  .cap { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .accent .cap, .sand .cap { color: rgba(45,45,45,.7); }
+  .huge { font-size: 44px; line-height: 1; letter-spacing: -1px; }
+  .valrow { margin-top: auto; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-top: 10px; }
+  .of { font-size: 12px; letter-spacing: .4px; opacity: .85; white-space: nowrap; }
+  .foot { margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); }
+  .accent .foot { border-color: rgba(45,45,45,.25); color: rgba(45,45,45,.8); }
+
+  /* session */
+  .ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 8px; margin-top: 9px; }
+  .ctl label { font-size: 10.5px; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  select { appearance: none; background: var(--tile2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5'%3E%3Cpath d='M.5.5l4 4 4-4' fill='none' stroke='%23b3aa9c'/%3E%3C/svg%3E") no-repeat right 8px center;
+           color: var(--cream); border: 1px solid var(--rule); border-radius: 0; padding: 5px 22px 5px 7px; font: 12px var(--mono); }
+  .thr { grid-column: span 2; } .thr div { display: flex; align-items: center; gap: 10px; color: var(--cream); }
+  input[type=range] { flex: 1; accent-color: var(--accent); }
+  .btns { display: flex; gap: 8px; margin-top: 9px; }
+  .btn { flex: 1; font: 12px var(--mono); letter-spacing: 1px; text-transform: uppercase; padding: 7px; border: 1px solid var(--rule); background: transparent; color: var(--cream); cursor: pointer; border-radius: 0; }
+  .btn.go { background: var(--cream); color: var(--ink); border-color: var(--cream); }
+  .btn:hover { opacity: .85; }
+  .status { margin-left: auto; font-size: 10px; letter-spacing: .7px; color: var(--muted); display: flex; align-items: center; gap: 6px; text-transform: uppercase; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dim); } .dot.on { background: var(--good); }
+
+  .arrow { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; transition: transform .25s; }
+  .arrow svg { width: 12px; height: 12px; }
+  .verdict.MATCH { color: var(--good); } .verdict.MISS { color: var(--bad); } .verdict.WAIT { color: var(--dim); } .verdict.FALSE { color: var(--amber); }
+
+  /* canvases that fill their box */
+  .fill { position: relative; flex: 1; min-height: 0; margin-top: 10px; }
+  .fill canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .legend { display: flex; gap: 12px; font-size: 10.5px; color: var(--muted); text-transform: none; letter-spacing: .3px; }
+  .legend i { display: inline-block; width: 12px; height: 2px; vertical-align: middle; margin-right: 5px; }
+
+  /* cursor */
+  .small { font-size: 10.5px; letter-spacing: .7px; text-transform: uppercase; opacity: .75; display: flex; justify-content: space-between; margin: 8px 0 5px; }
+  .bar { height: 6px; background: rgba(45,45,45,.15); position: relative; }
+  .bar .zl, .bar .zr { position: absolute; top: 0; bottom: 0; background: rgba(45,45,45,.25); }
+  .bar .zl { left: 0; } .bar .zr { right: 0; }
+  .bar .needle { position: absolute; top: -5px; width: 3px; height: 16px; background: var(--ink); transform: translateX(-1.5px); transition: left .25s; }
+
+  /* why */
+  .chip { font-size: 10.5px; letter-spacing: 1px; padding: 3px 8px; background: var(--tile2); }
+  .chip.LOW { color: var(--bad); } .chip.MEDIUM { color: var(--amber); } .chip.HIGH { color: var(--good); }
+  .whyrow { flex: 1; min-height: 0; display: flex; gap: 12px; margin-top: 10px; }
+  .barside { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .map { flex: 1.15; min-height: 150px; background: var(--cream); position: relative; display: grid; place-items: center; overflow: hidden; }
+  #topomap { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); object-fit: contain; display: block; } #topomap:not([src]) { display: none; }
+  .mapempty { color: #7c766e; font-size: 11px; letter-spacing: .7px; text-transform: uppercase; text-align: center; }
+  #explanation { font-size: 12px; line-height: 1.5; color: #ddd5c8; margin: 10px 0 0; }
+  .bars { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 9px; min-height: 0; }
+  .bars .r { display: grid; grid-template-columns: 62px 1fr 34px; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+  .bars .r .t { height: 10px; background: var(--tile2); }
+  .bars .r .t i { display: block; height: 100%; background: var(--sand); transition: width .3s; }
+  .bars .r.top .t i { background: var(--accent); }
+  .bars .r.top, .bars .r .p { color: var(--cream); }
+  .bars .r .p { text-align: right; }
+  .barcap { font-size: 10.5px; color: var(--muted); margin-top: 6px; }
+
+  /* metrics */
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi { background: var(--tile); padding: 10px 13px; }
+  .kpi .l { font-size: 10.5px; letter-spacing: .8px; text-transform: uppercase; color: var(--muted); }
+  .kpi .v { font-size: 26px; letter-spacing: -.5px; margin-top: 6px; display: flex; align-items: baseline; justify-content: space-between; font-variant-numeric: tabular-nums; }
+  .kpi .v small { font-size: 11px; color: var(--muted); letter-spacing: .3px; }
+  .meter { height: 3px; background: var(--tile2); margin-top: 6px; } .meter i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+
+  /* log */
+  #log { font-size: 11.5px; line-height: 1.45; color: var(--muted); overflow: auto; margin-top: 8px; flex: 1; min-height: 0; }
+  #log div { padding: 4px 0; border-bottom: 1px solid var(--tile2); display: flex; gap: 10px; }
+  #log b { font-weight: 400; color: var(--dim); min-width: 46px; }
+  #log .ok { color: var(--good); } #log .no { color: var(--bad); } #log .artifact { color: var(--bad); }
+
+  @media (max-height: 640px), (max-width: 1000px) { body { overflow: auto; } .app { height: auto; } .main { grid-template-columns: 1fr; } .story { grid-template-columns: 1fr 1fr; } .fill { min-height: 200px; } }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- STORY ROW: controls -> imagined -> decoded -> verdict -->
+  <div class="story">
+    <section class="tile">
+      <div class="lab"><span>Session</span><span class="status"><span class="dot" id="dot"></span><span id="status">Connecting</span></span></div>
+      <div class="ctl">
+        <label>Subject (unseen)<select id="subject"></select></label>
+        <label>Speed<select id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></label>
+        <label class="thr">Decision threshold<div><input id="threshold" type="range" min="0.55" max="0.8" step="0.01" value="0.62"><span id="thv">0.62</span></div></label>
+      </div>
+      <div class="btns"><button class="btn go" id="start">Start</button><button class="btn" id="stop">Stop</button></div>
+    </section>
+
+    <section class="tile">
+      <div class="lab"><span><span class="n">01</span>Imagined</span></div>
+      <div class="cap">Cue shown to the person · hidden from the model</div>
+      <div class="valrow"><span class="huge" id="cue">–</span><span class="of" id="cuesub"></span></div>
+      <div class="foot"><span>Elapsed</span><span id="clock">0.0 / – s</span></div>
+    </section>
+
+    <section class="tile accent">
+      <div class="lab"><span><span class="n">02</span>Decoded</span></div>
+      <div class="cap">What the model decided from the EEG</div>
+      <div class="arrow" id="arrow"><svg viewBox="0 0 12 12" fill="none" stroke="#eae0d2" stroke-width="1.4"><path d="M2 10L10 2M4 2h6v6"/></svg></div>
+      <div class="valrow"><span class="huge" id="cmd">IDLE</span><span class="of" id="praw">P(right) –</span></div>
+      <div class="foot"><span>Idle = not sure yet</span><span id="conf"></span></div>
+    </section>
+
+    <section class="tile">
+      <div class="lab"><span><span class="n">03</span>Verdict</span></div>
+      <div class="cap">Does the decision match the cue?</div>
+      <div class="valrow"><span class="huge verdict WAIT" id="verdict">WAIT</span></div>
+      <div class="foot"><span id="verdictsub">Start a session</span><span id="k_corr">0 / 0</span></div>
+    </section>
+  </div>
+
+  <!-- MAIN: signal + cursor | explanation | metrics + log -->
+  <div class="main">
+    <div class="col">
+      <section class="tile grow" style="flex:1.6">
+        <div class="lab"><span><span class="n">04</span>Brain signal</span>
+          <span class="legend"><span><i style="background:var(--cream)"></i>left hem.</span><span><i style="background:var(--accent)"></i>right hem.</span><span><i style="background:var(--dim)"></i>midline</span></span></div>
+        <div class="cap">Live EEG over the motor cortex, band-passed as the model was trained · shaded = imagery period</div>
+        <div class="fill"><canvas id="eeg"></canvas></div>
+      </section>
+      <section class="tile sand grow">
+        <div class="lab"><span><span class="n">05</span>Cursor control</span><span style="opacity:.6">Threshold <span id="thv2">0.62</span></span></div>
+        <div class="cap">Evidence builds up; the cursor moves only past the threshold</div>
+        <div class="fill"><canvas id="track"></canvas></div>
+        <div class="small"><span>◀ Left</span><span>Accumulated evidence</span><span>Right ▶</span></div>
+        <div class="bar"><div class="zl" id="zl"></div><div class="zr" id="zr"></div><div class="needle" id="needle" style="left:50%"></div></div>
+      </section>
+    </div>
+
+    <section class="tile">
+      <div class="lab"><span><span class="n">06</span>Why this decision</span><span id="trust"></span></div>
+      <div class="cap">Which scalp areas pushed the model to its answer · every 2 s</div>
+      <div class="whyrow">
+        <div class="map"><img id="topomap" alt="Evidence map"><span class="mapempty" id="mapempty">Brain map appears<br>when a session starts</span></div>
+        <div class="barside">
+          <div class="bars" id="regions"></div>
+          <div class="barcap" id="barcap">Share of evidence by scalp region</div>
+        </div>
+      </div>
+      <p id="explanation">Start a session to see a plain-English explanation of each decision.</p>
+    </section>
+
+    <div class="col">
+      <div class="kpis">
+        <div class="kpi"><div class="l">Accuracy</div><div class="v"><span id="k_acc">–</span><small>%</small></div></div>
+        <div class="kpi"><div class="l">False alarms</div><div class="v"><span id="k_far">–</span><small>% rest</small></div><div class="meter"><i id="farbar"></i></div></div>
+        <div class="kpi"><div class="l">Signal quality</div><div class="v"><span id="k_sqi">–</span><small>SQI</small></div><div class="meter"><i id="sqibar"></i></div></div>
+        <div class="kpi"><div class="l">Info rate</div><div class="v"><span id="k_itr">–</span><small>bits/min</small></div></div>
+        <div class="kpi"><div class="l">Targets hit</div><div class="v"><span id="k_hits">0 / 0</span><small>L / R</small></div></div>
+        <div class="kpi"><div class="l">Blocked</div><div class="v"><span id="k_art">0</span><small>noisy</small></div></div>
+      </div>
+      <section class="tile grow">
+        <div class="lab"><span>Event log</span></div>
+        <div class="cap">Every command the cursor carried out</div>
+        <div id="log"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const CH = ["FC3","C3","CP3","Cz","FC4","C4","CP4"];
+const BUF = 6 * 80; // 6 s of samples at 80 Hz (server sends every 2nd sample)
+const C = { cream: "#eae0d2", accent: "#a68763", dim: "#7c766e", rule: "#3a3a3a", ink: "#2d2d2d", label: "#b3aa9c" };
+let buffers = Object.fromEntries(CH.map(c => [c, new Array(BUF).fill(0)]));
+let cueBuf = new Array(BUF).fill("REST");
+let es = null, cursor = 0, cursorTarget = 0, flash = null;
+
+const $ = id => document.getElementById(id);
+fetch("/").then(r => r.json()).then(d => {
+  $("dot").classList.add("on");
+  $("status").textContent = "Model online";
+}).catch(() => { $("status").textContent = "API offline"; });
+fetch("/demo/subjects").then(r => r.json()).then(d => {
+  const subs = d.holdout_subjects || [26,27,28,29,30];
+  $("subject").innerHTML = subs.map(s => `<option value="${s}">S${String(s).padStart(3,"0")}</option>`).join("");
+});
+$("threshold").oninput = e => { const v = (+e.target.value).toFixed(2); $("thv").textContent = v; $("thv2").textContent = v; placeThresholds(); };
+function placeThresholds() {
+  const th = +$("threshold").value;
+  $("zl").style.width = ((1 - th) * 100) + "%"; $("zr").style.width = ((1 - th) * 100) + "%";
+}
+placeThresholds();
+
+// canvas sized to its (flexible) container
+function fitCanvas(c) {
+  const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return [ctx, r.width, r.height];
+}
+const F = s => `${s}px "JetBrains Mono", "SF Mono", Menlo, monospace`;
+
+function drawEEG() {
+  const [ctx, w, h] = fitCanvas($("eeg"));
+  ctx.clearRect(0, 0, w, h);
+  const x0 = 38, hh = h - 12;
+  for (let i = 0; i < BUF; i++) {
+    if (cueBuf[i] === "REST") continue;
+    ctx.fillStyle = cueBuf[i] === "LEFT HAND" ? "rgba(234,224,210,.06)" : "rgba(166,135,99,.20)";
+    ctx.fillRect(x0 + i / BUF * (w - x0), 0, (w - x0) / BUF + 1, hh);
+  }
+  const lane = hh / CH.length;
+  CH.forEach((c, k) => {
+    const y0 = lane * (k + .5), b = buffers[c];
+    ctx.strokeStyle = C.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(w, y0); ctx.stroke();
+    ctx.strokeStyle = c.endsWith("3") ? C.cream : c.endsWith("4") ? C.accent : C.dim;
+    ctx.lineWidth = 1; ctx.beginPath();
+    for (let i = 0; i < BUF; i++) { const x = x0 + i / BUF * (w - x0), y = y0 - b[i] * lane / 60; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+    ctx.fillStyle = C.label; ctx.font = F(10); ctx.textAlign = "left"; ctx.fillText(c.toUpperCase(), 0, y0 + 3);
+  });
+  ctx.fillStyle = C.dim; ctx.font = F(9.5); ctx.textAlign = "right"; ctx.fillText("NOW", w, h - 1);
+  ctx.textAlign = "left"; ctx.fillText("-6 S", x0, h - 1);
+}
+
+function drawTrack() {
+  const [ctx, w, h] = fitCanvas($("track"));
+  cursor += (cursorTarget - cursor) * 0.25;
+  ctx.clearRect(0, 0, w, h);
+  const tw = Math.min(90, w * .16), cy = h / 2, th = Math.min(h - 4, 90);
+  [["LEFT", 0], ["RIGHT", w - tw]].forEach(([name, x]) => {
+    const on = flash === name, y = cy - th / 2;
+    ctx.fillStyle = on ? C.ink : "rgba(45,45,45,.06)"; ctx.fillRect(x, y, tw, th);
+    ctx.strokeStyle = "rgba(45,45,45,.45)"; ctx.lineWidth = 1; ctx.strokeRect(x + .5, y + .5, tw - 1, th - 1);
+    ctx.fillStyle = on ? C.cream : C.ink; ctx.font = F(12); ctx.textAlign = "center";
+    ctx.fillText(name, x + tw / 2, cy + 4);
+  });
+  const a = tw + 16, b = w - tw - 16;
+  ctx.strokeStyle = "rgba(45,45,45,.3)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a, cy); ctx.lineTo(b, cy); ctx.stroke();
+  for (let i = 0; i <= 10; i++) { const x = a + i / 10 * (b - a); ctx.beginPath(); ctx.moveTo(x, cy - (i === 5 ? 8 : 3)); ctx.lineTo(x, cy + (i === 5 ? 8 : 3)); ctx.stroke(); }
+  const x = a + (cursor + 1) / 2 * (b - a);
+  ctx.beginPath(); ctx.arc(x, cy, 13, 0, 7); ctx.fillStyle = C.ink; ctx.fill();
+  ctx.beginPath(); ctx.arc(x, cy, 4, 0, 7); ctx.fillStyle = C.cream; ctx.fill();
+  requestAnimationFrame(drawTrack);
+}
+requestAnimationFrame(drawTrack);
+
+function log(t, msg, cls = "") {
+  const d = document.createElement("div");
+  d.innerHTML = `<b>${t}</b><span class="${cls}">${msg}</span>`; $("log").prepend(d);
+}
+const num = v => v == null ? "–" : (v * 100).toFixed(1);
+function itr(p, secs = 3) { if (p == null || p <= .5) return 0; return (1 + p * Math.log2(p) + (1 - p) * Math.log2(1 - p)) * 60 / secs; }
+const SHORT = { parieto_occipital: "Back", frontal_ocular: "Front", temporal: "Sides",
+  right_motor_cortex: "R motor", left_motor_cortex: "L motor", midline_motor_cortex: "Midline" };
+const cueWord = c => c === "LEFT HAND" ? "LEFT" : c === "RIGHT HAND" ? "RIGHT" : "REST";
+
+function setVerdict(cue, cmd, artifact) {
+  const cw = cueWord(cue); let v = "WAIT", cls = "WAIT", sub = "";
+  if (artifact) { v = "BLOCKED"; cls = "MISS"; sub = "Noisy signal"; }
+  else if (cw === "REST") {
+    if (cmd === "IDLE") { v = "OK"; cls = "MATCH"; sub = "Resting, idle"; }
+    else { v = "FALSE"; cls = "FALSE"; sub = "Command at rest"; }
+  } else if (cmd === "IDLE") { v = "WAIT"; cls = "WAIT"; sub = "Building evidence"; }
+  else if (cmd === cw) { v = "MATCH"; cls = "MATCH"; sub = "Matches cue"; }
+  else { v = "MISS"; cls = "MISS"; sub = "Differs from cue"; }
+  $("verdict").textContent = v; $("verdict").className = "huge verdict " + cls; $("verdictsub").textContent = sub;
+}
+
+function onEvent(e) {
+  const d = JSON.parse(e.data);
+  if (d.done) { log("end", "Session finished"); stop(); return; }
+  CH.forEach(c => { buffers[c].push(...d.traces[c]); buffers[c].splice(0, d.traces[c].length); });
+  const n = d.traces[CH[0]].length; cueBuf.push(...new Array(n).fill(d.cue)); cueBuf.splice(0, n);
+  drawEEG();
+  $("clock").textContent = `${d.t.toFixed(1)} / ${d.duration} s`;
+  $("cue").textContent = cueWord(d.cue);
+  $("cuesub").textContent = d.cue === "REST" ? "relax" : "hand";
+  $("cmd").textContent = d.command;
+  $("arrow").style.transform = d.command === "LEFT" ? "rotate(-135deg)" : d.command === "RIGHT" ? "rotate(45deg)" : "rotate(0deg)";
+  if (d.artifact) { $("praw").textContent = "Blocked"; $("conf").textContent = ""; }
+  else {
+    $("praw").textContent = `P(right) ${d.p_right.toFixed(2)}`;
+    $("conf").textContent = `Evidence ${(Math.abs(d.evidence - .5) * 200).toFixed(0)}%`;
+  }
+  setVerdict(d.cue, d.command, d.artifact);
+  $("needle").style.left = (d.evidence * 100) + "%";
+  cursorTarget = d.cursor;
+  if (d.target_hit) {
+    cursorTarget = (d.target_hit === "LEFT" ? -1 : 1); flash = d.target_hit;
+    setTimeout(() => { flash = null; cursorTarget = 0; cursor = 0; }, 350);
+    const cw = cueWord(d.cue), ok = cw === d.target_hit;
+    log(`${d.t.toFixed(1)}s`, `${d.target_hit} · cue ${cw.toLowerCase()} · ${cw === "REST" ? "false alarm" : ok ? "correct" : "wrong"}`, cw === "REST" ? "" : ok ? "ok" : "no");
+  }
+  if (d.artifact) log(`${d.t.toFixed(1)}s`, `Blocked by quality gate (${d.artifact})`, "artifact");
+  const s = d.stats;
+  $("k_acc").textContent = num(s.command_accuracy);
+  $("k_corr").textContent = `${s.cue_correct} / ${s.cue_commands} correct`;
+  $("k_far").textContent = num(s.rest_false_activation_rate);
+  $("farbar").style.width = ((s.rest_false_activation_rate || 0) * 100) + "%";
+  $("k_itr").textContent = itr(s.command_accuracy).toFixed(2);
+  $("k_hits").textContent = `${s.hits_left} / ${s.hits_right}`;
+  $("k_sqi").textContent = d.sqi.toFixed(2);
+  $("sqibar").style.width = (Math.max(0, Math.min(1, d.sqi)) * 100) + "%";
+  $("k_art").textContent = s.artifacts;
+  if (d.xai) {
+    $("topomap").src = "data:image/png;base64," + d.xai.topomap_png_base64;
+    $("mapempty").style.display = "none";
+    $("explanation").textContent = d.xai.explanation;
+    const tl = d.xai.trust.trust_level;
+    $("trust").innerHTML = `<span class="chip ${tl}">TRUST ${tl}</span>`;
+    const ent = Object.entries(d.xai.region_relevance), mx = Math.max(...ent.map(e => e[1]));
+    $("regions").innerHTML = ent.sort((p, q) => q[1] - p[1]).map(([k, v]) =>
+      `<div class="r ${v === mx ? "top" : ""}"><span>${SHORT[k] || k}</span><span class="t"><i style="width:${v / mx * 100}%"></i></span><span class="p">${(v * 100).toFixed(0)}%</span></div>`).join("");
+    const motor = ent.filter(([k]) => k.includes("motor")).reduce((a, [, v]) => a + v, 0);
+    $("barcap").textContent = d.xai.trust.by_design
+      ? "By motor-cortex region · model reads sensorimotor electrodes only"
+      : `By scalp region · motor ${(motor * 100).toFixed(0)}% (33% = none)`;
+  }
+}
+
+function start() {
+  stop();
+  buffers = Object.fromEntries(CH.map(c => [c, new Array(BUF).fill(0)])); cueBuf = new Array(BUF).fill("REST");
+  $("log").innerHTML = "";
+  const q = new URLSearchParams({ speed: $("speed").value, threshold: $("threshold").value });
+  es = new EventSource(`/stream/${$("subject").value}?${q}`);
+  es.onmessage = onEvent;
+  es.onerror = () => { log("end", "Stream closed"); stop(); };
+  log("0.0s", `Streaming S${String($("subject").value).padStart(3, "0")} at ${$("speed").value}×`);
+  $("start").textContent = "Restart";
+}
+function stop() { if (es) { es.close(); es = null; } }
+$("start").onclick = start; $("stop").onclick = stop;
+window.addEventListener("resize", drawEEG);
+drawEEG();
+</script>
+</body>
+</html>

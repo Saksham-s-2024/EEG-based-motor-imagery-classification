@@ -1,0 +1,187 @@
+{
+  "trial_metrics": [
+    {
+      "subject": 26,
+      "accuracy": 0.7111111111111111,
+      "precision": 0.71,
+      "recall": 0.7083333333333333,
+      "f1": 0.7088103534096566,
+      "roc_auc": 0.7797619047619048,
+      "kappa": 0.417910447761194,
+      "itr_bits_min": 2.654367555999484,
+      "p_value": 0.003304411421140684,
+      "above_chance": true,
+      "n_trials": 45
+    },
+    {
+      "subject": 27,
+      "accuracy": 0.7333333333333333,
+      "precision": 0.7351190476190477,
+      "recall": 0.7341897233201581,
+      "f1": 0.733201581027668,
+      "roc_auc": 0.7509881422924902,
+      "kappa": 0.4674556213017752,
+      "itr_bits_min": 3.2671851611766556,
+      "p_value": 0.001229450161048362,
+      "above_chance": true,
+      "n_trials": 45
+    },
+    {
+      "subject": 28,
+      "accuracy": 0.8222222222222222,
+      "precision": 0.825,
+      "recall": 0.8211462450592886,
+      "f1": 0.8214285714285714,
+      "roc_auc": 0.849802371541502,
+      "kappa": 0.6435643564356435,
+      "itr_bits_min": 6.4961711970825675,
+      "p_value": 7.687045098236922e-06,
+      "above_chance": true,
+      "n_trials": 45
+    },
+    {
+      "subject": 29,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "kappa": 1.0,
+      "itr_bits_min": 19.99999937319906,
+      "p_value": 2.842170943040401e-14,
+      "above_chance": true,
+      "n_trials": 45
+    },
+    {
+      "subject": 30,
+      "accuracy": 0.8,
+      "precision": 0.8168103448275862,
+      "recall": 0.7916666666666666,
+      "f1": 0.7934727180010199,
+      "roc_auc": 0.8948412698412698,
+      "kappa": 0.5921450151057401,
+      "itr_bits_min": 5.561438102252754,
+      "p_value": 3.28733162291428e-05,
+      "above_chance": true,
+      "n_trials": 45
+    }
+  ],
+  "pooled": {
+    "accuracy": 0.8133333333333334,
+    "precision": 0.8133217170917155,
+    "recall": 0.8128756722556153,
+    "f1": 0.813034188034188,
+    "roc_auc": 0.8782031002847202,
+    "kappa": 0.6260979662894675,
+    "itr_bits_min": 6.11107859012039,
+    "p_value": 1.774201904320873e-22,
+    "above_chance": true,
+    "n_trials": 225
+  },
+  "streaming": [
+    {
+      "windows": 733,
+      "artifacts": 13,
+      "cue_windows": 162,
+      "cue_commands": 116,
+      "cue_correct": 85,
+      "rest_windows": 162,
+      "rest_false_activations": 112,
+      "hits_left": 151,
+      "hits_right": 8,
+      "wrong_target_hits": 6,
+      "command_accuracy": 0.7328,
+      "cue_coverage": 0.716,
+      "rest_false_activation_rate": 0.6914,
+      "subject": 26,
+      "duration_s": 369.0
+    },
+    {
+      "windows": 733,
+      "artifacts": 103,
+      "cue_windows": 162,
+      "cue_commands": 100,
+      "cue_correct": 66,
+      "rest_windows": 162,
+      "rest_false_activations": 90,
+      "hits_left": 26,
+      "hits_right": 58,
+      "wrong_target_hits": 3,
+      "command_accuracy": 0.66,
+      "cue_coverage": 0.6173,
+      "rest_false_activation_rate": 0.5556,
+      "subject": 27,
+      "duration_s": 369.0
+    },
+    {
+      "windows": 733,
+      "artifacts": 84,
+      "cue_windows": 162,
+      "cue_commands": 80,
+      "cue_correct": 54,
+      "rest_windows": 162,
+      "rest_false_activations": 85,
+      "hits_left": 15,
+      "hits_right": 41,
+      "wrong_target_hits": 3,
+      "command_accuracy": 0.675,
+      "cue_coverage": 0.4938,
+      "rest_false_activation_rate": 0.5247,
+      "subject": 28,
+      "duration_s": 369.0
+    },
+    {
+      "windows": 739,
+      "artifacts": 16,
+      "cue_windows": 162,
+      "cue_commands": 149,
+      "cue_correct": 146,
+      "rest_windows": 166,
+      "rest_false_activations": 121,
+      "hits_left": 105,
+      "hits_right": 83,
+      "wrong_target_hits": 0,
+      "command_accuracy": 0.9799,
+      "cue_coverage": 0.9198,
+      "rest_false_activation_rate": 0.7289,
+      "subject": 29,
+      "duration_s": 372.0
+    },
+    {
+      "windows": 739,
+      "artifacts": 145,
+      "cue_windows": 162,
+      "cue_commands": 78,
+      "cue_correct": 60,
+      "rest_windows": 166,
+      "rest_false_activations": 90,
+      "hits_left": 50,
+      "hits_right": 27,
+      "wrong_target_hits": 3,
+      "command_accuracy": 0.7692,
+      "cue_coverage": 0.4815,
+      "rest_false_activation_rate": 0.5422,
+      "subject": 30,
+      "duration_s": 372.0
+    }
+  ],
+  "xai": {
+    "n_trials": 225,
+    "mean_motor_share": 1.0,
+    "motor_chance_share": 1.0,
+    "motor_lift": 1.0,
+    "physiology_agreement_rate": 0.7015706806282722,
+    "physiology_lateralised_trials": 191,
+    "accuracy_by_trust_level": {
+      "HIGH": {
+        "mean": 0.8133333333333334,
+        "count": 225
+      }
+    },
+    "region_means": {
+      "right_motor_cortex": 0.4334262222222222,
+      "left_motor_cortex": 0.556096,
+      "midline_motor_cortex": 0.01048311111111111
+    }
+  }
+}
