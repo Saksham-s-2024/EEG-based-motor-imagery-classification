@@ -1,0 +1,49 @@
+=================================================================
+     EEG OPERATIONAL BCI: FULL SYSTEM VERIFICATION SUITE         
+=================================================================
+
+[i] Live HTTP server not detected on port 8000.
+    Running verification suite using direct In-Process FastAPI Pipeline...
+
+[+] Model Pipeline Initialized:
+    - sqi_gatekeeper: ACTIVE
+    - uncertainty_abstain_3class: ACTIVE
+    - zero_click_adabn_calibration: ACTIVE
+    - online_euclidean_alignment: ACTIVE
+    - explainable_neuro_decoding: ACTIVE
+    - realtime_streaming_dashboard: ACTIVE
+
+--- TEST 1: Clean EEG Trial (Zero-Click AdaBN Adaptation) ---
+Status:               confident
+Prediction:           Right Hand (Class ID: 1)
+Confidence:           0.9266
+Signal Quality (SQI): 0.990
+Trials Adapted AdaBN: 1
+
+--- TEST 2: Corrupted Trial (Ocular/Muscle Artifact Rejection) ---
+Status:               artifact_detected_retrying
+Artifact Detected:    True (amplitude_saturation)
+Signal Quality (SQI): 0.480
+Safety Gate Action:   Trial rejected due to amplitude_saturation. System suppressed inference to prevent false actuation.
+
+--- TEST 3: Ambiguous / Resting State (Uncertainty-Aware Abstain) ---
+Status:               idle_or_uncertain
+Prediction:           IDLE / UNCERTAIN (Class ID: -1)
+Is Abstain Active:    True
+Confidence:           0.9254 (Threshold: 0.95)
+Predictive Entropy:   0.3830
+Safety Gate Message:  Confidence (0.93) below threshold (0.95). User is resting or in idle/transition state. Abstaining to ensure safety.
+
+--- TEST 4: Explainable AI brain map (real hold-out EEG trial, S026) ---
+True label:           Right Hand
+Prediction:           Right Hand  probs={'Left Hand': 0.0224, 'Right Hand': 0.9776}
+Trust:                {'motor_cortex_share': 0.2981, 'lift_vs_uniform': 0.909, 'neuro_plausibility_score': 0.091, 'trust_level': 'LOW'}
+Top electrodes:       ['P6', 'F8', 'AF7', 'CP4', 'C4']
+Explanation:          Predicted RIGHT HAND with 98% confidence. 30% of the evidence came from sensorimotor cortex (0.9x what a random electrode set would give) → trust LOW. Most influential electrodes: P6, F8, AF7. Evidence peaked 1.50-1.75 s after the cue. Physiology agrees: mu/beta power dropped over the left motor cortex (contralateral ERD), the classic signature of right hand imagery.
+Topomap PNG (base64): 99356 chars
+
+[i] Real-time streaming demo: run `uvicorn src.api:app` and open http://127.0.0.1:8000/dashboard
+
+=================================================================
+                   VERIFICATION SUITE COMPLETED                  
+=================================================================

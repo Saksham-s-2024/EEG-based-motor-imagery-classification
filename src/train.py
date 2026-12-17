@@ -11,8 +11,7 @@ from src.models.eegnet import EEGNet
 def get_device():
     if torch.cuda.is_available():
         return torch.device("cuda")
-    elif torch.backends.mps.is_available():
-        return torch.device("mps") # Apple Silicon GPU
+    # MPS skipped: EEGNet's grouped convs do not train correctly under MPS
     return torch.device("cpu")
 
 

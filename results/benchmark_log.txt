@@ -1,0 +1,35 @@
+Loading 30 subjects...
+  total trials: 1350  device: cpu
+Protocol A: within-subject
+  [within] S001  CSP+LDA= 66.7%  FBCSP+EA= 57.8%
+  [within] S002  CSP+LDA= 71.1%  FBCSP+EA= 73.3%
+  [within] S003  CSP+LDA= 57.8%  FBCSP+EA= 40.0%
+  [within] S004  CSP+LDA= 51.1%  FBCSP+EA= 60.0%
+  [within] S005  CSP+LDA= 48.9%  FBCSP+EA= 51.1%
+  [within] S006  CSP+LDA= 46.7%  FBCSP+EA= 48.9%
+  [within] S007  CSP+LDA= 95.6%  FBCSP+EA= 91.1%
+  [within] S008  CSP+LDA= 46.7%  FBCSP+EA= 51.1%
+  [within] S009  CSP+LDA= 40.0%  FBCSP+EA= 64.4%
+  [within] S010  CSP+LDA= 53.3%  FBCSP+EA= 60.0%
+  [within] S011  CSP+LDA= 57.8%  FBCSP+EA= 46.7%
+  [within] S012  CSP+LDA= 46.7%  FBCSP+EA= 51.1%
+  [within] S013  CSP+LDA= 68.9%  FBCSP+EA= 46.7%
+  [within] S014  CSP+LDA= 55.6%  FBCSP+EA= 40.0%
+  [within] S015  CSP+LDA= 62.2%  FBCSP+EA= 60.0%
+  [within] S016  CSP+LDA= 62.2%  FBCSP+EA= 35.6%
+  [within] S017  CSP+LDA= 53.3%  FBCSP+EA= 48.9%
+  [within] S018  CSP+LDA= 60.0%  FBCSP+EA= 62.2%
+  [within] S019  CSP+LDA= 68.9%  FBCSP+EA= 64.4%
+  [within] S020  CSP+LDA= 57.8%  FBCSP+EA= 60.0%
+  [within] S021  CSP+LDA= 60.0%  FBCSP+EA= 55.6%
+  [within] S022  CSP+LDA= 82.2%  FBCSP+EA= 62.2%
+  [within] S023  CSP+LDA= 53.3%  FBCSP+EA= 53.3%
+  [within] S024  CSP+LDA= 51.1%  FBCSP+EA= 46.7%
+  [within] S025  CSP+LDA= 64.4%  FBCSP+EA= 44.4%
+  [within] S026  CSP+LDA= 64.4%  FBCSP+EA= 51.1%
+  [within] S027  CSP+LDA= 51.1%  FBCSP+EA= 60.0%
+  [within] S028  CSP+LDA= 48.9%  FBCSP+EA= 31.1%
+  [within] S029  CSP+LDA= 97.8%  FBCSP+EA= 95.6%
+  [within] S030  CSP+LDA= 57.8%  FBCSP+EA= 46.7%
+Protocol B: cross-subject
+  [cross] fold 1: test subjects [5, 10, 15, 20, 25, 30] done in 603s
