@@ -10,7 +10,7 @@ from sklearn.metrics import accuracy_score
 
 
 def fine_tune_subject(target_subject_id=5, calibration_ratio=0.2):
-    device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+    device = torch.device("cpu")  # MPS mis-trains EEGNet grouped convs
     
     # Load target subject data
     raw = load_subject_raw(subject_id=target_subject_id)

@@ -14,7 +14,7 @@ def load_subject_raw(subject_id: int, runs: list = MOTOR_IMAGERY_RUNS) -> mne.io
     mne.set_config('PHYSIONET_EEGBCI_PATH', DATA_DIR, set_env=True)
     
     # Download / locate EDF file paths from PhysioNet
-    raw_fnames = eegbci.load_data(subjects=[subject_id], runs=runs, path=DATA_DIR, verbose=False)    
+    raw_fnames = eegbci.load_data(subjects=[subject_id], runs=runs, path=DATA_DIR, update_path=True, verbose=False)    
     # Load raw EDF files into memory
     raw_list = [mne.io.read_raw_edf(f, preload=True, verbose=False) for f in raw_fnames]
     
