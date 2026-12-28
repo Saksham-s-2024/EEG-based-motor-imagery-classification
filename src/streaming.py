@@ -119,7 +119,7 @@ class StreamingDecoder:
                 self.command = "LEFT"
             elif abs(self.evidence - 0.5) < (self.threshold - 0.5) * 0.6:  # hysteresis band
                 self.command = "IDLE"
-            out.update({"p_right": round(p_right, 4), "x_model": x})
+            out.update({"p_right": round(p_right, 6), "x_model": x})
 
         hit = None
         if self.command != "IDLE":

@@ -366,9 +366,9 @@ async def stream(subject: int, speed: float = 1.0, threshold: float = 0.62, smoo
                 "stats": dec.summary(),
             }
             if x_model is not None and explain_every > 0 and i % explain_every == 0:
-                expl = await asyncio.to_thread(explain_trial, model, x_model, win, True, 16, MODEL_CHANNELS)
+                expl = await asyncio.to_thread(explain_trial, model, x_model, win, False, 16, MODEL_CHANNELS)
                 evt["xai"] = {k: expl[k] for k in ("explanation", "trust", "top_electrodes",
-                                                   "region_relevance", "topomap_png_base64")}
+                                                   "region_relevance", "channel_relevance")}
             yield f"data: {json.dumps(evt)}\n\n"
             await asyncio.sleep(HOP / SAMPLING_RATE / speed)
         yield f"data: {json.dumps({'done': True, 'stats': dec.summary()})}\n\n"

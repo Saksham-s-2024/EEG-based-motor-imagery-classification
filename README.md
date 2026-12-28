@@ -31,7 +31,9 @@ src/train_deploy.py       trains the deployed checkpoint, exports ONNX, evaluate
 src/explainability.py     USP 1: Integrated Gradients, trust score, topomaps, explanations
 src/streaming.py          USP 2: asynchronous streaming decoder + offline session simulator
 src/api.py                FastAPI: /predict, /explain, /stream/{subject}, /dashboard, calibration
-dashboard/index.html      live neuro-control dashboard
+dashboard/index.html      dashboard, live under FastAPI or as a static replay
+dashboard/replay.js       static replay + JS port of the streaming decoder
+src/export_demo.py        records the static replay data
 test_api.py               end-to-end API verification
 results/                  reports, metrics CSVs and figures
 ```
@@ -53,6 +55,12 @@ python test_api.py
 # 4. Live demo
 uvicorn src.api:app
 # open http://127.0.0.1:8000/dashboard  (API docs: http://127.0.0.1:8000/docs)
+
+# 5. Static demo (no Python server; replays recorded model output, this is what gets deployed)
+python -m src.export_demo            # re-run after retraining; writes dashboard/demo/*.json
+node dashboard/replay.test.mjs       # checks the browser decoder against src/streaming.py
+python -m http.server 8123 -d dashboard
+# open http://localhost:8123
 ```
 
 ## API
