@@ -1,5 +1,11 @@
 # EEG based motor imagery classification
 
+**Live demo: https://eeg-motor-imagery.vercel.app**
+
+The demo replays recorded model output for five people the model never saw in training (S026–S030).
+It runs entirely in the browser, and the decision threshold is recomputed live. To decode through the
+Python server instead, see step 4 below.
+
 Brain-Computer Interface (BCI) framework for real-time EEG signal processing, CSP spatial filtering,
 PyTorch EEGNet modeling, and low-latency ONNX / FastAPI deployment, with two standout product features:
 
@@ -15,8 +21,17 @@ Built on top of: SQI artifact gatekeeper, uncertainty-aware abstain (3-class: le
 zero-click AdaBN calibration, Euclidean alignment, Filter-Bank CSP and SE-attention EEGNet.
 
 ## Dataset
-PhysioNet EEG Motor Movement/Imagery (eegmmidb): imagined left vs right hand (runs 4, 8, 12),
-64 channels, 160 Hz, 45 trials per subject, 3 s epochs, 8–30 Hz band-pass. Subjects S001–S030.
+PhysioNet EEG Motor Movement/Imagery (eegmmidb), left vs right hand, 160 Hz, 3 s epochs.
+
+| | Deployed EEGNet-SE | Classical CSP / FBCSP baselines |
+|---|---|---|
+| Channels | 21 sensorimotor | 64 |
+| Band-pass | 4–40 Hz | 8–30 Hz |
+| Training runs | imagined (4, 8, 12) + executed (3, 7, 11) | imagined (4, 8, 12) |
+
+The deployed model is trained on 100 subjects (9,007 trials) and tested on imagined movement only, from
+the held-out subjects S026–S030. S088, S092, S100 and S104 are excluded for sampling-rate or annotation
+problems. The signal-quality gate checks all 64 channels at 8–30 Hz.
 Data is downloaded automatically by MNE into `data/`.
 
 ## Project layout
@@ -43,10 +58,10 @@ results/                  reports, metrics CSVs and figures
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Full benchmark (30 subjects, ~50 min on Apple M2)
+# 1. Full benchmark (tests on S001–S030; S031–S109 are extra training data for the improved EEGNet)
 python -m src.benchmark --subjects 1-30 --epochs 30
 
-# 2. Train + export the deployed model (S001–S025), evaluate features on unseen S026–S030
+# 2. Train + export the deployed model (100 subjects, ~30 min), evaluate on unseen S026–S030
 python -m src.train_deploy --align --epochs 40
 
 # 3. API tests
@@ -74,4 +89,20 @@ python -m http.server 8123 -d dashboard
 | `POST /calibration/reset`, `GET /calibration/status` | session calibration state |
 
 ## Results
-<!-- RESULTS -->
+Deployed model on the five held-out subjects, with no per-user training:
+
+| Subject | Trial accuracy | ROC-AUC | Streaming command accuracy | False activations at rest |
+|---|---|---|---|---|
+| S026 | 71.1% | 78.0% | 73.3% | 69.1% |
+| S027 | 73.3% | 75.1% | 66.0% | 55.6% |
+| S028 | 82.2% | 85.0% | 67.5% | 52.5% |
+| S029 | 100.0% | 100.0% | 98.0% | 72.9% |
+| S030 | 80.0% | 89.5% | 76.9% | 54.2% |
+| **Overall** | **81.3%** | **87.8%** | **78.6%** | **60.9%** |
+
+- Retraining raised held-out trial accuracy from 66.2% to 81.3%. See
+  [the improvement report](report/Accuracy_Improvement_Report.pdf); the original model and results are in
+  `results/before_improvement/`.
+- Streaming figures use the default evidence threshold of 0.62. The main limitation is false activations:
+  the decoder still issues a command in 60.9% of rest windows.
+- Full metrics: [`results/deploy_report.md`](results/deploy_report.md).
